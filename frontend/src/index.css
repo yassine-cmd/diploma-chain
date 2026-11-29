@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --dc-bg: oklch(0.958 0.006 85);
+  --dc-surface: oklch(0.992 0.003 85);
+  --dc-surface-subtle: oklch(0.972 0.005 85);
+  --dc-ink: oklch(0.205 0.025 255);
+  --dc-muted: oklch(0.495 0.018 255);
+  --dc-border: oklch(0.875 0.01 85);
+  --dc-accent: oklch(0.29 0.075 255);
+  --dc-accent-hover: oklch(0.36 0.095 252);
+  --dc-seal: oklch(0.56 0.115 72);
+}
+
+@layer base {
+  body {
+    font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--dc-bg);
+    color: var(--dc-ink);
+  }
+
+  .font-serif-display {
+    font-family: "Newsreader", Georgia, "Times New Roman", serif;
+    letter-spacing: -0.015em;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+@layer utilities {
+  .animate-fade-in {
+    animation: fadeIn 0.16s ease-out;
+  }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+  .dc-surface {
+    background-color: var(--dc-surface);
+    border-color: var(--dc-border);
+  }
+  .dc-subtle {
+    background-color: var(--dc-surface-subtle);
+    border-color: var(--dc-border);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
