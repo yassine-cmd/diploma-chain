@@ -1,0 +1,14 @@
+{
+  "name": "diploma-chain-backend",
+  "version": "1.0.0",
+  "description": "Serveur de stockage off-chain (PDF + metadonnees RGPD + W3C VC)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "multer": "^1.4.5-lts.1"
+  }
+}
