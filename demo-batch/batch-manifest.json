@@ -1,0 +1,29 @@
+[
+  {
+    "fileName": "01_amine_benali_3iacn.pdf",
+    "studentName": "Amine Benali",
+    "studentAddress": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+    "degreeTitle": "Diplome d'Ingenieur d'Etat en 3IACN",
+    "year": "2026",
+    "mention": "Tres Bien",
+    "sha256": "0x8c0212f2e9e22d2a9896b69259a7182d925e372c6be3d8955a6b70852322f47f"
+  },
+  {
+    "fileName": "02_khadija_mansouri_gl.pdf",
+    "studentName": "Khadija Mansouri",
+    "studentAddress": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+    "degreeTitle": "Diplome d'Ingenieur d'Etat en Genie Logiciel",
+    "year": "2026",
+    "mention": "Tres Bien",
+    "sha256": "0xc94cbfd727eb2a8da044af208193f2764e9b85a3e94a3e3c37e76ec34533b3ad"
+  },
+  {
+    "fileName": "03_omar_tazi_ia.pdf",
+    "studentName": "Omar Tazi",
+    "studentAddress": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+    "degreeTitle": "Master Specialise en Intelligence Artificielle",
+    "year": "2026",
+    "mention": "Bien",
+    "sha256": "0x5f8e9b5e37bb6b928ca1f801a060014b8a2f4b29c3321a1feebacf461b657383"
+  }
+]
