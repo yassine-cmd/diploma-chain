@@ -11,12 +11,13 @@ diploma-chain/
 ├── contracts/
 │   └── DiplomaRegistry.sol       # Smart contract Solidity 0.8.24 (OpenZeppelin AccessControl, Pausable, ReentrancyGuard, ECDSA)
 ├── test/
-│   └── DiplomaRegistry.test.js   # 16 tests unitaires (100 % fonctions & lignes, 84,38 % branches)
+│   └── DiplomaRegistry.test.js   # 17 tests unitaires (100 % fonctions & lignes, 87,00 % branches)
 ├── scripts/
 │   ├── deploy.js                 # Deploiement local ou Sepolia + synchro ABI/adresse
 │   ├── seed.js                   # Generation de 4 vrais PDF + emission/signature + 1 revocation
 │   ├── e2e_test.js               # 6 tests d'integration full-stack (blockchain + API + RGPD + W3C VC)
-│   └── start-demo.sh             # Lancement reproductible de la stack complete en 1 commande
+│   ├── start-demo.cmd            # Lanceur Windows de la stack complete en 1 commande
+│   └── start-demo.sh             # Lanceur Linux/macOS/Git Bash de la stack complete en 1 commande
 ├── backend/
 │   └── src/server.js             # Serveur Express off-chain (PDF, JSON, SHA-256, W3C VC, RGPD Art. 17)
 ├── frontend/
@@ -46,7 +47,7 @@ npm install
 # Compiler le smart contract
 npm run compile
 
-# Executer les 16 tests unitaires avec rapport de gas
+# Executer les 17 tests unitaires avec rapport de gas
 npm run test:gas
 
 # Mesurer la couverture de code (objectif >= 80 %)
@@ -54,17 +55,32 @@ npm run coverage
 ```
 
 Resultats verifies :
-- **Tests unitaires** : 16/16 passes (825 ms)
-- **Couverture** : 100 % Statements, 84,38 % Branches, 100 % Functions, 100 % Lines
+- **Tests unitaires** : 17/17 passes
+- **Couverture** : 100 % Statements, 87,00 % Branches, 100 % Functions, 100 % Lines
 - **Tests E2E full-stack** : 6/6 passes
+
+## Verification du build frontend
+
+```bash
+cd frontend
+npm run build
+```
+
+Le build Vite se termine sans avertissement de taille de chunk grace au decoupage `manualChunks` (ethers, React et icones separes).
 
 ## Lancement de la demonstration locale (1 commande)
 
+**Windows (cmd / PowerShell)** :
+```bat
+scripts\start-demo.cmd
+```
+
+**Linux / macOS / Git Bash** :
 ```bash
 ./scripts/start-demo.sh
 ```
 
-Le script demarre automatiquement le nœud Hardhat (`http://127.0.0.1:8545`), deploie `DiplomaRegistry`, peuple 4 diplomes d'exemple (3 valides signes ECDSA + 1 revoque pour plagiat), lance le serveur off-chain (`http://localhost:4000`) et demarre l'interface React (`http://127.0.0.1:5173`).
+Le script installe les dependances manquantes, demarre automatiquement le nœud Hardhat (`http://127.0.0.1:8545`), deploie `DiplomaRegistry`, peuple 4 diplomes d'exemple (3 valides signes ECDSA + 1 revoque pour plagiat), lance le serveur off-chain (`http://localhost:4000`) et demarre l'interface React (`http://127.0.0.1:5173`).
 
 ## Deploiement sur Testnet Sepolia
 
