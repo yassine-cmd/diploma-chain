@@ -1,0 +1,622 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\renewcommand{\contentsname}{Table des matieres}
+\renewcommand{\listfigurename}{Liste des figures}
+\renewcommand{\listtablename}{Liste des tableaux}
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Tableau}
+\renewcommand{\refname}{References bibliographiques}
+\usepackage{charter}
+\usepackage[a4paper,margin=22mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{listings}
+
+
+\usepackage{microtype}
+\usepackage{caption}
+
+% Palette de couleurs froides institutionnelles
+\definecolor{primary}{RGB}{29,78,137}     % Bleu profond ENSA (#1D4E89)
+\definecolor{navy}{RGB}{15,41,74}         % Bleu marine (#0F294A)
+\definecolor{tealaccent}{RGB}{15,118,110} % Vert foret / emeraude (#0F766E)
+\definecolor{slate}{RGB}{51,65,85}        % Ardoise (#334155)
+\definecolor{lightbg}{RGB}{241,245,249}   % Fond gris tres clair
+\definecolor{codebg}{RGB}{248,250,252}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=tealaccent,
+  urlcolor=primary,
+  pdftitle={Rapport Technique - Plateforme DiplomaChain (ENSA Fes)},
+  pdfauthor={Yassine Elboukili, Mohammed Boukharta, Oussama El Hilali}
+}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+% En-tetes et pieds de page sobres
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{slate}\textsc{ENSA Fes $\cdot$ Module Technologie Blockchain}}
+\fancyhead[R]{\small\color{slate}Plateforme DiplomaChain}
+\fancyfoot[C]{\small\color{slate}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Style listings pour extraits Solidity / JS
+\lstset{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{primary}\bfseries,
+  commentstyle=\color{tealaccent}\itshape,
+  stringstyle=\color{navy},
+  frame=single,
+  rulecolor=\color{slate!30},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=4pt,
+  xrightmargin=4pt
+}
+
+% Encadre pedagogique sobre
+\newcommand{\encadre}[2]{%
+  \vspace{6pt}\noindent\colorbox{primary!7}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{4pt}\textbf{\color{primary}#1}\par\vspace{2pt}#2\vspace{4pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\begin{document}
+
+% =========================================================================
+%  PAGE DE GARDE
+% =========================================================================
+\begin{titlepage}
+  \centering
+  \vspace*{0.4cm}
+  {\large\bfseries\color{navy} UNIVERSITE SIDI MOHAMED BEN ABDELLAH DE FES}\\[0.15cm]
+  {\normalsize\color{slate} Ecole Nationale des Sciences Appliquees de Fes (ENSA Fes)}\\[0.3cm]
+  \rule{\linewidth}{1.2pt}\\[1.4cm]
+
+  {\small\bfseries\color{tealaccent}\textsc{PROJET DE FIN DE MODULE $\cdot$ TECHNOLOGIE BLOCKCHAIN}}\\[0.5cm]
+  {\Huge\bfseries\color{primary} DiplomaChain}\\[0.35cm]
+  {\Large\bfseries\color{navy} Plateforme d'emission et de verification de diplomes basee sur la blockchain}\\[0.6cm]
+  {\normalsize\color{slate} Architecture hybride on-chain / off-chain conforme au RGPD, smart contract Solidity securise, preuve cryptographique SHA-256, signature ECDSA et export W3C Verifiable Credentials}\\[1.6cm]
+
+  \noindent\fcolorbox{primary}{primary!7}{%
+    \parbox{0.92\linewidth}{\centering\vspace{6pt}
+      \textbf{\color{navy}Synthese des resultats verifies}\\[4pt]
+      \small 17/17 tests unitaires $\cdot$ 6/6 tests E2E full-stack $\cdot$ Couverture 100 \% fonctions et lignes (87,00 \% branches)\\
+      Solidity 0.8.24 $\cdot$ OpenZeppelin 5.0.2 $\cdot$ Hardhat 2.22.5 $\cdot$ React 18 + ethers.js v6
+      \vspace{6pt}
+    }}
+
+  \vfill
+  \begin{tabularx}{\linewidth}{XX}
+    \textbf{\color{navy}Realise par :} & \textbf{\color{navy}Encadre par :} \\
+    Yassine Elboukili (Membre 1) & Pr. Said Hraoui \\
+    Mohammed Boukharta (Membre 2) & Responsable du module \\
+    Oussama El Hilali (Membre 3) & Technologie Blockchain \\
+    & ENSA Fes, USMBA \\
+  \end{tabularx}
+
+  \vspace{1.2cm}
+  \rule{\linewidth}{0.8pt}\\[0.25cm]
+  {\small\color{slate} Annee universitaire 2026 -- 2027 $\cdot$ Fes, Maroc}
+\end{titlepage}
+
+% =========================================================================
+%  TABLES DES MATIERES, FIGURES ET TABLEAUX
+% =========================================================================
+\tableofcontents
+\vspace{0.8cm}
+\listoffigures
+\listoftables
+\newpage
+
+% =========================================================================
+%  1. CONTEXTE, PROBLEMATIQUE ET OBJECTIFS
+% =========================================================================
+\section{Contexte, problematique et objectifs du projet}
+
+\subsection{Limites des processus actuels de verification academique}
+La falsification de diplomes et de titres academiques constitue un risque concret pour les etablissements d'enseignement superieur, les recruteurs et les etudiants honnetes. Dans le modele traditionnel, un employeur ou une universite etrangere qui recoit une copie numerique (PDF) d'un diplome ne dispose d'aucun moyen autonome pour certifier que le document n'a pas ete modifie. La verification repose alors sur des echanges manuels par courrier electronique ou telephone avec le service de scolarite de l'institution emettrice, ce qui entraine des delais de plusieurs jours, une surcharge administrative recurrente et une dependance totale a la disponibilite du serveur de l'ecole.
+
+A l'inverse, publier directement les diplomes ou les donnees nominatives des etudiants sur un registre public immuable entrerait en contradiction frontale avec les exigences de protection des donnees personnelles, en particulier le Reglement General sur la Protection des Donnees (RGPD) et la loi marocaine 09-08. Le defi technique consiste donc a concilier trois proprietes apparemment opposees : la verifiabilite publique instantanee sans intermediaire, l'infalsifiabilite cryptographique du document, et la confidentialite des donnees personnelles avec possibilite d'effacement.
+
+\subsection{Apport d'une architecture blockchain hybride}
+Une blockchain publique programmable telle qu'Ethereum fournit un registre horodate, transparent et infalsifiable. En combinant ce registre avec un stockage hors chaine (off-chain) dedie aux fichiers PDF et aux metadonnees nominatives, la plateforme \textbf{DiplomaChain} permet a tout tiers (employeur, administration, universite) de verifier un diplome en quelques secondes, sans creer de compte et sans disposer d'un portefeuille cryptographique. Seules les empreintes cryptographiques (SHA-256), les adresses publiques, les horodatages et les statuts sont ancres sur la blockchain.
+
+\subsection{Objectifs pedagogiques et perimetre realise}
+Conformement au cahier des charges du module Technologie Blockchain (ENSA Fes), ce projet couvre l'integralite du cycle de vie d'une application decentralisee (dApp) :
+\begin{enumerate}
+  \item Concevoir et implementer le smart contract \texttt{DiplomaRegistry.sol} en Solidity 0.8.24 en appliquant les bibliotheques auditees OpenZeppelin (\texttt{AccessControl}, \texttt{Pausable}, \texttt{ReentrancyGuard}, \texttt{ECDSA}).
+  \item Structurer une architecture hybride on-chain / off-chain strictement conforme au RGPD, demontree jusqu'a l'effacement off-chain (Article 17).
+  \item Developper une application web complete (React 18, Vite, TailwindCSS, ethers.js v6) offrant quatre espaces fonctionnels : verification publique sans wallet, portefeuille etudiant avec QR code, console institution/administration et historique des evenements.
+  \item Valider la robustesse du systeme par une suite de tests unitaires automatises depassant le seuil exige de 80 \% de couverture, completee par des tests d'integration de bout en bout et une analyse chiffree des couts en gas.
+  \item Fournir un deploiement reproductible en local (Hardhat) ainsi que la configuration prete pour le reseau de test Ethereum Sepolia.
+\end{enumerate}
+
+% =========================================================================
+%  2. ANALYSE DES BESOINS ET ACTEURS
+% =========================================================================
+\section{Analyse des besoins, acteurs et couverture fonctionnelle}
+
+\subsection{Acteurs et matrice des droits}
+Le systeme distingue quatre roles complementaires dont les privileges sont appliques de maniere deterministe par le smart contract.
+
+\begin{table}[!htbp]
+\centering
+\caption{Acteurs du systeme DiplomaChain et privileges associes}
+\label{tab:acteurs}
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+\textbf{Acteur} & \textbf{Role on-chain} & \textbf{Capacites autorisees} \\
+\midrule
+Administrateur & \texttt{DEFAULT\_ADMIN\_ROLE} & Ajouter ou retirer des institutions emettrices, executer une rotation d'urgence de cle compromise, activer ou desactiver la pause du contrat, revoquer un diplome en dernier recours. \\
+Institution & \texttt{ISSUER\_ROLE} & Emettre des diplomes (unitaire, signe ECDSA ou par lot de 50 maximum), revoquer les diplomes qu'elle a emis avec motif structure. \\
+Etudiant & Adresse titulaire & Consulter ses diplomes, telecharger son PDF et son justificatif W3C VC, generer un lien et un QR code de verification. \\
+Verificateur & Aucun (lecture seule) & Verifier publiquement un PDF (hachage SHA-256 local) ou un lien/QR sans compte ni wallet, consulter le journal public des evenements. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Matrice de couverture des exigences obligatoires et bonus}
+L'ensemble des neuf fonctionnalites obligatoires (F1 a F9) ainsi que trois fonctionnalites bonus ont ete implementes et testes.
+
+\begin{table}[!htbp]
+\centering
+\caption{Couverture des fonctionnalites exigees (F1 a F9) et extensions bonus}
+\label{tab:fonctionnalites}
+\begin{tabularx}{\linewidth}{l l X c}
+\toprule
+\textbf{Code} & \textbf{Composant} & \textbf{Implementation dans DiplomaChain} & \textbf{Statut} \\
+\midrule
+F1 & Smart contract & \texttt{issueDiploma} et \texttt{issueDiplomaWithProof} (hash PDF SHA-256, hash metadonnees, URI off-chain). & Valide \\
+F2 & Smart contract & \texttt{revokeDiploma} avec enum \texttt{RevocationReason} (Error, Fraud, Plagiarism, Other) et justification. & Valide \\
+F3 & Smart contract & \texttt{verify(id, hash)} et \texttt{verifyByHash(hash)} retournant validite, emetteur, date, statut et motif. & Valide \\
+F4 & Smart contract & \texttt{AccessControl} (\texttt{ISSUER\_ROLE}, \texttt{DEFAULT\_ADMIN\_ROLE}), \texttt{issueDiplomaBatch} limite a 50. & Valide \\
+F5 & Smart contract & Evenements indexes \texttt{Issued}, \texttt{Revoked}, \texttt{IssuerAdded}, \texttt{IssuerRemoved}, \texttt{IssuerKeyRotated}. & Valide \\
+F6 & dApp React & Interface institution : upload PDF, calcul SHA-256 local, signature ECDSA, envoi transaction, revocation et gestion des emetteurs. & Valide \\
+F7 & dApp React & Espace etudiant : liste des diplomes, generation dynamique de QR code SVG, copie du lien, telechargement PDF. & Valide \\
+F8 & dApp React & Page publique sans wallet : glisser-deposer PDF ou lecture URL QR, reponse claire Valide, Invalide ou Revoque. & Valide \\
+F9 & dApp React & Journal temps reel interrogeant les filtres d'evenements du contrat avec recherche et filtrage par type. & Valide \\
+Bonus 1 & Contrat + dApp & Signature numerique ECDSA de l'institution avec digest anti-rejeu (\texttt{chainid} + adresse du contrat) et \texttt{verifySignature}. & Valide \\
+Bonus 2 & Backend + dApp & Export au standard W3C Verifiable Credentials (JSON-LD) via l'endpoint \texttt{/api/vc/:recordId}. & Valide \\
+Bonus 3 & Contrat + Backend & Rotation de cle compromise (\texttt{rotateIssuerKey}) et endpoint d'effacement RGPD Art. 17 (\texttt{gdpr-erase}). & Valide \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =========================================================================
+%  3. ARCHITECTURE HYBRIDE ON-CHAIN / OFF-CHAIN
+% =========================================================================
+\section{Architecture hybride on-chain / off-chain}
+
+\subsection{Vue d'ensemble du systeme}
+L'architecture retenue suit strictement le modele hybride recommande dans le cahier des charges. Elle decouple la couche de preuve cryptographique (blockchain Ethereum / Hardhat) de la couche documentaire (serveur Express off-chain compatible avec une migration IPFS). La figure~\ref{fig:architecture} illustre les flux de donnees entre les quatre blocs du systeme.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{fig_architecture.png}
+\caption{Architecture hybride on-chain / off-chain de la plateforme DiplomaChain}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Repartition des donnees on-chain et off-chain}
+Le choix de ce qui reside sur la blockchain ou hors chaine repose sur trois criteres : la conformite reglementaire (RGPD), le cout economique du stockage EVM (20 000 gas par mot de 32 octets initialise), et la robustesse de la preuve.
+
+\begin{table}[!htbp]
+\centering
+\caption{Justification de la repartition des donnees on-chain versus off-chain}
+\label{tab:onoffchain}
+\begin{tabularx}{\linewidth}{l l l X}
+\toprule
+\textbf{Donnee} & \textbf{Localisation} & \textbf{Type / Format} & \textbf{Justification technique et reglementaire} \\
+\midrule
+Empreinte du PDF & On-chain & \texttt{bytes32} (SHA-256) & Prouve l'integrite au bit pres sans reveler le contenu. Cout fixe minimal. \\
+Hash metadonnees & On-chain & \texttt{bytes32} (SHA-256) & Scelle nom, intitule, annee et mention sans les exposer en clair. \\
+Adresse etudiant & On-chain & \texttt{address} (20 o) & Identifiant pseudonyme permettant l'indexation du portefeuille etudiant. \\
+Emetteur et dates & On-chain & \texttt{address}, \texttt{uint64} & Horodatage infalsifiable par le consensus et identification de l'ecole. \\
+Statut et motif & On-chain & \texttt{enum} (1 o chacun) & Reponse immediate Valide ou Revoque lors d'une requete publique. \\
+Signature ECDSA & On-chain & \texttt{bytes} (65 o) & Non-repudiation cryptographique verifiable independamment de la transaction. \\
+Fichier PDF complet & Off-chain & Binaire (serveur/IPFS) & Trop volumineux pour la blockchain et contient des donnees nominatives. \\
+Nom, intitule, mention & Off-chain & JSON (API REST) & Donnees personnelles soumises au droit a l'effacement (RGPD Art. 17). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\encadre{Principe fondamental RGPD-by-Design}{%
+Aucune donnee personnelle directement identifiante (nom, prenom, numero d'etudiant, fichier PDF) n'est jamais transmise ni enregistree dans l'etat du smart contract ou dans ses evenements. En cas de demande d'effacement, la suppression du PDF et l'anonymisation du JSON off-chain rendent l'empreinte SHA-256 on-chain totalement inexploitable pour re-identifier le titulaire.}
+
+% =========================================================================
+%  4. CONCEPTION DU SMART CONTRACT DIPLOMAREGISTRY
+% =========================================================================
+\section{Conception et implementation du smart contract}
+
+\subsection{Architecture modulaire et bibliotheques OpenZeppelin}
+Le contrat \texttt{contracts/DiplomaRegistry.sol} est ecrit en Solidity \texttt{\^{}0.8.24}, beneficiant nativement de la protection contre les debordements arithmetiques (overflow et underflow). Il herite de trois modules standards OpenZeppelin v5.0.2 :
+\begin{itemize}
+  \item \texttt{AccessControl} : gestion granulaire des roles \texttt{DEFAULT\_ADMIN\_ROLE} et \texttt{ISSUER\_ROLE}, preferree a un simple \texttt{Ownable} afin de supporter simultanement plusieurs institutions academiques (ENSA Fes, FST Fes, etc.).
+  \item \texttt{Pausable} : mecanisme de coupe-circuit d'urgence permettant a l'administrateur de suspendre les emissions et revocations en cas d'incident, tout en maintenant la verification publique (\texttt{view}) pleinement operationnelle.
+  \item \texttt{ReentrancyGuard} : protection defensive sur toutes les fonctions mutantes externes (\texttt{issueDiploma}, \texttt{issueDiplomaWithProof}, \texttt{issueDiplomaBatch}, \texttt{revokeDiploma}).
+\end{itemize}
+
+\subsection{Optimisation du gas et packing de la structure Diploma}
+Dans la machine virtuelle Ethereum (EVM), le stockage persistant est organise en emplacements (slots) de 32 octets. Une declaration naive des champs de la structure \texttt{Diploma} gaspillerait plusieurs slots partiellement remplis. Nous avons ordonne les variables par taille afin de compacter deux groupes dans deux slots uniques :
+\begin{itemize}
+  \item \textbf{Slot 0 (30 octets sur 32)} : \texttt{address student} (20 o) + \texttt{uint64 issuedAt} (8 o, valide jusqu'en l'an 584 milliards) + \texttt{Status status} (1 o) + \texttt{RevocationReason revocationReason} (1 o).
+  \item \textbf{Slot 1 (28 octets sur 32)} : \texttt{address issuer} (20 o) + \texttt{uint64 revokedAt} (8 o).
+\end{itemize}
+De plus, toutes les conditions d'erreur utilisent des \textit{custom errors} Solidity (15 erreurs personnalisees telles que \texttt{DiplomaAlreadyExists}, \texttt{UnauthorizedRevoker}, \texttt{InvalidBatchSize}) au lieu de chaines \texttt{require("...")}, ce qui reduit a la fois la taille du bytecode deploye et le cout en gas lors des reverts. Dans la boucle d'emission par lot (\texttt{issueDiplomaBatch}), l'incrementation du compteur utilise un bloc \texttt{unchecked \{ ++i; \}}, sur puisque la borne superieure est strictement verifiee par \texttt{MAX\_BATCH\_SIZE = 50}.
+
+\subsection{Signature numerique ECDSA et protection anti-rejeu}
+Pour renforcer la valeur probante du registre (fonctionnalite bonus), \texttt{issueDiplomaWithProof} accepte une signature ECDSA generee par le portefeuille de l'institution. Afin d'empecher toute attaque par rejeu entre un testnet (Sepolia) et le mainnet ou entre deux deploiements du contrat, le digest signe inclut explicitement l'identifiant de chaine et l'adresse du contrat :
+\begin{equation}
+  D = \operatorname{Keccak256}\Big(H_{\text{PDF}} \,\|\, H_{\text{meta}} \,\|\, \text{student} \,\|\, \text{chainid} \,\|\, \text{address(this)}\Big)
+\end{equation}
+Le contrat applique ensuite le prefixe standard EIP-191 (\texttt{MessageHashUtils.toEthSignedMessageHash}) puis recupere l'adresse du signataire via \texttt{ECDSA.recover}. La transaction est rejetee (\texttt{InvalidIssuerSignature}) si l'adresse recuperee differe de \texttt{msg.sender}.
+
+\subsection{Extrait cle : verification publique F3}
+Les fonctions de verification sont declarees \texttt{external view} : elles ne consomment aucun gas lorsqu'elles sont appelees via un n\oe ud RPC public et ne requierent aucune signature de transaction.
+
+\begin{lstlisting}[caption={Fonctions verify et verifyByHash dans DiplomaRegistry.sol}]
+function verify(uint256 diplomaId, bytes32 diplomaHash)
+    external view returns (
+        bool isValid, address issuer, uint64 issuedAt,
+        Status status, RevocationReason revocationReason, string memory metadataURI
+    )
+{
+    Diploma storage d = _diplomas[diplomaId];
+    if (d.status == Status.None) {
+        return (false, address(0), 0, Status.None, RevocationReason.None, "");
+    }
+    bool hashMatches = (d.diplomaHash == diplomaHash);
+    isValid = (d.status == Status.Valid && hashMatches);
+    return (isValid, d.issuer, d.issuedAt, d.status, d.revocationReason, d.metadataURI);
+}
+\end{lstlisting}
+
+% =========================================================================
+%  5. SERVEUR OFF-CHAIN ET APPLICATION DAPP
+% =========================================================================
+\section{Serveur off-chain et application decentralisee (dApp)}
+
+\subsection{Serveur off-chain Express, W3C Verifiable Credentials et RGPD}
+Le module \texttt{backend/src/server.js} (Node.js / Express + Multer) assure le stockage hors chaine des documents PDF (limite a 10 Mo avec filtrage MIME strict) et de leurs metadonnees JSON. Il expose cinq points de terminaison principaux :
+\begin{itemize}
+  \item \texttt{POST /api/upload} : recoit le PDF et les metadonnees, recalcule le SHA-256 cote serveur pour double controle d'integrite avec le navigateur, enregistre le fichier et retourne l'URI canonique \texttt{metadataURI}.
+  \item \texttt{PATCH /api/records/:recordId/link} : associe l'identifiant on-chain \texttt{diplomaId}, le hash de transaction \texttt{txHash} et la signature ECDSA apres minage du bloc.
+  \item \texttt{GET /api/metadata/:recordId} et \texttt{GET /api/pdf/:recordId} : servent les metadonnees publiques et le PDF original pour consultation.
+  \item \texttt{GET /api/vc/:recordId} : genere dynamiquement un justificatif au format standard \textbf{W3C Verifiable Credentials Data Model v1.1 (JSON-LD)}, integrant les identifiants decentralises \texttt{did:pkh:eip155}, les preuves d'ancrage blockchain et la signature \texttt{EthereumPersonalSign2020}.
+  \item \texttt{DELETE /api/metadata/:recordId/gdpr-erase} : supprime physiquement le fichier PDF du disque et remplace le nom du titulaire par \texttt{[EFFACE - RGPD ART. 17]}, demontrant concretement la compatibilite RGPD sans alterer la blockchain.
+\end{itemize}
+
+\subsection{Interface frontend React + ethers.js v6}
+L'application frontend (\texttt{frontend/src/}) est developpee avec React 18, Vite 5, TailwindCSS 3 et \texttt{ethers.js} v6. Elle s'articule autour de quatre espaces distincts correspondant aux exigences F6 a F9 :
+
+\textbf{Page publique de verification (F8).} Accessible immediatement a l'ouverture sans connexion ni portefeuille, elle utilise un \texttt{JsonRpcProvider} en lecture seule. L'employeur glisse-depose le PDF recu : le navigateur calcule son empreinte SHA-256 localement via l'API native \texttt{crypto.subtle.digest("SHA-256", buffer)} (le fichier ne quitte jamais le poste du verificateur) et interroge \texttt{verifyByHash} ou \texttt{verify}. La page interprete egalement les parametres d'URL (\texttt{?tab=verify\&id=...\&hash=...}) contenus dans les QR codes. Le verdict s'affiche sous forme d'un bandeau semantique : vert pour un diplome valide (avec badge de signature ECDSA verifiee), ambre pour un diplome revoque (avec motif et date), rouge pour un document falsifie ou inconnu.
+
+\textbf{Espace etudiant (F7).} Liste tous les diplomes rattaches a l'adresse du titulaire via \texttt{getStudentDiplomas}. Pour chaque titre, l'etudiant peut afficher un QR code SVG haute nettete (\texttt{qrcode.react}), copier le lien direct de verification, telecharger le PDF officiel ou exporter le fichier W3C Verifiable Credential JSON-LD.
+
+\textbf{Console institution et administration (F6).} Protegee par la verification on-chain des roles \texttt{ISSUER\_ROLE} et \texttt{DEFAULT\_ADMIN\_ROLE}, elle regroupe trois volets : l'emission d'un diplome (calcul SHA-256 local, televersement off-chain, signature ECDSA optionnelle, transaction on-chain), la revocation motivee des diplomes emis, et le panneau d'administration (ajout/retrait d'emetteurs, rotation d'urgence d'une cle compromise et pause d'urgence).
+
+\textbf{Journal immuable des evenements (F9).} Interroge directement les logs blockchain (\texttt{contract.queryFilter}) pour \texttt{Issued}, \texttt{Revoked}, \texttt{IssuerAdded} et \texttt{IssuerKeyRotated}, avec barre de recherche multi-criteres et raccourci direct vers la verification de chaque diplome.
+
+\subsection{Connexion portefeuille et mode demonstration sans cle privee}
+La dApp supporte nativement MetaMask (\texttt{ethers.BrowserProvider}) pour l'execution sur testnet Sepolia ou reseau local. Afin de garantir une demonstration fluide et 100 \% reproductible en soutenance meme sans extension MetaMask configuree, un selecteur de comptes locaux se connecte via \texttt{provider.getSigner(address)} aux comptes deverrouilles exposes par le n\oe ud Hardhat local. Aucune cle privee n'est stockee dans le code source frontend.
+
+% =========================================================================
+%  6. ANALYSE DE SECURITE APPROFONDIE (§8 EXIGE)
+% =========================================================================
+
+\subsection{Diagramme de sequence : emission, verification et revocation}
+La figure~\ref{fig:sequence} detaille l'enchainement chronologique des interactions cryptographiques et reseau entre l'institution, le serveur off-chain, le smart contract et un employeur verificateur.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{fig_sequence.png}
+\caption{Diagramme de sequence complet du cycle de vie d'un diplome dans DiplomaChain}
+\label{fig:sequence}
+\end{figure}
+
+\subsection{Specification des points de terminaison REST off-chain}
+Le tableau~\ref{tab:api} recense l'ensemble des routes exposees par le serveur Express off-chain et leur role dans la chaine de confiance.
+
+\begin{table}[!htbp]
+\centering
+\caption{Specification des endpoints REST du serveur off-chain Express}
+\label{tab:api}
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+\textbf{Methode} & \textbf{Route} & \textbf{Comportement et garanties} \\
+\midrule
+\texttt{GET} & \texttt{/api/health} & Retourne l'etat du service, le nombre d'enregistrements stockes, le reseau et l'adresse du contrat synchronise. \\
+\texttt{POST} & \texttt{/api/upload} & Valide le fichier PDF (10 Mo max), calcule SHA-256 du PDF et des metadonnees canoniques, stocke le fichier et retourne \texttt{metadataURI}. \\
+\texttt{PATCH} & \texttt{/api/records/:id/link} & Relie l'enregistrement off-chain a l'identifiant on-chain \texttt{diplomaId}, au \texttt{txHash} et a la signature ECDSA. \\
+\texttt{GET} & \texttt{/api/metadata/:id} & Retourne les metadonnees publiques associees au diplome ou l'indicateur \texttt{gdprErased} apres effacement. \\
+\texttt{GET} & \texttt{/api/pdf/:id} & Diffuse le fichier PDF original en flux (\texttt{application/pdf}) si non efface. \\
+\texttt{GET} & \texttt{/api/vc/:id} & Genere le justificatif W3C Verifiable Credential v1.1 (JSON-LD) avec preuves d'ancrage et signature. \\
+\texttt{DELETE} & \texttt{/api/metadata/:id/gdpr-erase} & Supprime le PDF du disque et anonymise les champs personnels conformement a l'Article 17 du RGPD. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Analyse de securite approfondie}
+
+Cette section repond systematiquement aux six axes d'analyse de securite exiges par le cahier des charges (§8) et presente les mesures de durcissement issues de notre revue de code.
+
+\subsection{Confidentialite et conformite RGPD : droit a l'effacement face a l'immuabilite}
+L'article 17 du RGPD consacre le droit a l'effacement des donnees a caractere personnel, ce qui semble incompatible avec l'immuabilite intrinseque d'une blockchain. DiplomaChain resout cette tension structurelle par une separation stricte des responsabilites.
+
+Une empreinte cryptographique SHA-256 calculee sur un document PDF complet (qui comporte plusieurs milliers d'octets d'entropie : police, mise en page, horodatage, metadonnees internes) est une fonction a sens unique. Sans acces au document PDF original ni aux metadonnees off-chain, il est calculatoirement impossible d'inverser le hash pour retrouver le nom ou la mention d'un diplome. Lorsque l'etudiant exerce son droit a l'effacement via \texttt{DELETE /api/metadata/:id/gdpr-erase}, le serveur supprime definitivement le fichier PDF et remplace son nom par une mention d'effacement. L'enregistrement on-chain ne contient plus qu'un hash orphelin et une adresse pseudonyme. A l'inverse, si l'etudiant choisit volontairement de presenter sa propre copie PDF a un recruteur, la verification cryptographique reste fonctionnelle. Ce schema concilie ainsi souverainete de l'individu, conformite RGPD et integrite historique.
+
+\subsection{Integrite cryptographique : proprietes de SHA-256}
+L'infalsifiabilite d'un diplome PDF repose sur les trois proprietes de securite de la fonction de hachage SHA-256 (standard NIST FIPS 180-4, sortie de 256 bits) :
+\begin{align}
+  \text{Resistance a la preimage :} &\quad \text{Etant donne } h, \text{ trouver } m \text{ tel que } \operatorname{SHA256}(m) = h \text{ requiert } \mathcal{O}(2^{256}) \text{ operations.} \\
+  \text{Seconde preimage :} &\quad \text{Etant donne } m_1, \text{ trouver } m_2 \neq m_1 \text{ tel que } \operatorname{SHA256}(m_2) = \operatorname{SHA256}(m_1) \text{ requiert } \mathcal{O}(2^{256}). \\
+  \text{Resistance aux collisions :} &\quad \text{Trouver } m_1 \neq m_2 \text{ tels que } \operatorname{SHA256}(m_1) = \operatorname{SHA256}(m_2) \text{ requiert } \mathcal{O}(2^{128}).
+\end{align}
+En pratique, modifier un seul caractere dans le PDF (par exemple changer la mention ``Bien '' en ``Tres Bien '', ou alterer le nom du titulaire) provoque un \textit{effet avalanche} modifiant environ 50 \% des 256 bits de l'empreinte. Lors de l'appel a \texttt{verify(id, hash)}, la comparaison \texttt{d.diplomaHash == diplomaHash} echoue immediatement et la dApp retourne le verdict \textbf{INVALIDE}. Par ailleurs, le mapping \texttt{hashToDiplomaId} empeche un emetteur d'enregistrer deux fois le meme PDF (\texttt{DiplomaAlreadyExists}).
+
+\subsection{Controle d'acces et risque d'un emetteur compromis}
+Le contrat applique le principe du moindre privilege grace a \texttt{AccessControl}. Les adresses publiques ordinaires ne peuvent appeler que les fonctions de lecture (\texttt{view}). Seules les adresses detenant \texttt{ISSUER\_ROLE} peuvent emettre un diplome, et seule l'institution emettrice (ou sa cle de rotation, ou l'administrateur) peut revoquer un diplome donne. Une institution A ne peut donc jamais revoquer frauduleusement les diplomes emis par une institution B.
+
+Si un attaquant parvient toutefois a compromettre la cle privee d'un emetteur autorise, le risque principal est l'emission massive de faux diplomes ou la revocation abusive de diplomes legitimes. Pour circonscrire ce risque, DiplomaChain combine quatre garde-fous : la limitation de la taille des lots (\texttt{MAX\_BATCH\_SIZE = 50}), la tracabilite complete par evenements horodates permettant d'identifier precisement la fenetre temporelle de compromission, la suspension immediate du contrat via \texttt{pause()} par l'administrateur, et la procedure de rotation de cle decrite en section~\ref{sec:rotation}.
+
+\subsection{Patterns de securite Solidity appliques}
+Le tableau~\ref{tab:patterns} synthetise les vulnerabilites classiques des smart contracts et les contre-mesures effectivement codees dans \texttt{DiplomaRegistry.sol}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Patterns de securite implementes dans DiplomaRegistry.sol}
+\label{tab:patterns}
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+\textbf{Menace / Risque} & \textbf{Pattern applique} & \textbf{Mise en oeuvre concrete} \\
+\midrule
+Reentrance & Checks-Effects-Interactions + \texttt{ReentrancyGuard} & Toutes les validations precedant les ecritures d'etat, emission des evenements en fin de fonction, modificateur \texttt{nonReentrant} sur toutes les fonctions mutantes. \\
+Controle d'acces & RBAC OpenZeppelin & Modificateurs \texttt{onlyRole(ISSUER\_ROLE)} et \texttt{onlyRole(DEFAULT\_ADMIN\_ROLE)}, verification fine dans \texttt{revokeDiploma}. \\
+Entrees malveillantes & Validation stricte & Rejet systematique de \texttt{address(0)}, \texttt{bytes32(0)}, URI vide, nom d'institution vide, motif \texttt{None} et doublon de hash. \\
+Deni de service (Gas DoS) & Borne explicite & Constante \texttt{MAX\_BATCH\_SIZE = 50} et absence de boucle non bornee dans les fonctions mutantes. \\
+Rejeu de signature & Domain binding & Inclusion de \texttt{block.chainid} et \texttt{address(this)} dans le digest ECDSA (\texttt{getSignatureDigest}). \\
+Debordement entier & Solidity 0.8.24 & Arithmetique verifiee par defaut ; \texttt{unchecked} reserve au compteur de boucle borne. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Cycle de vie des cles et procedure de rotation d'urgence}
+\label{sec:rotation}
+En cas de vol ou de perte de la cle privee d'une institution (par exemple compromission du poste du service de scolarite), la procedure operationnelle prevue par le contrat se deroule en quatre etapes atomiques :
+\begin{enumerate}
+  \item \textbf{Confinement immediat} : l'administrateur (idealement un portefeuille multisignature de type Safe en production) appelle \texttt{pause()} pour geler temporairement toute nouvelle ecriture, sans interrompre la verification publique.
+  \item \textbf{Rotation cryptographique} : l'administrateur appelle \texttt{rotateIssuerKey(oldIssuer, newIssuer)}. En une seule transaction, le contrat revoque \texttt{ISSUER\_ROLE} sur \texttt{oldIssuer}, enregistre le lien de continuite \texttt{rotatedIssuerTo[oldIssuer] = newIssuer}, et active \texttt{newIssuer} sous le meme nom institutionnel en emettant \texttt{IssuerKeyRotated}.
+  \item \textbf{Assainissement} : apres reprise via \texttt{unpause()}, la nouvelle cle \texttt{newIssuer} peut immediatement revoquer les eventuels faux diplomes emis par l'attaquant durant la fenetre d'incident (grace a la verification \texttt{rotatedIssuerTo[d.issuer] == msg.sender}), tout en preservant la validite de tous les diplomes legitimes anterieurs.
+  \item \textbf{Auditabilite} : l'historique complet de la rotation demeure publiquement verifiable dans les evenements on-chain.
+\end{enumerate}
+
+\subsection{Semantique de la revocation : erreur de saisie versus fraude}
+Dans un registre immuable, un diplome ne peut jamais etre ``efface '' de l'historique des blocs. La revocation constitue donc une transition d'etat irreversble (\texttt{Valid} vers \texttt{Revoked}) assortie d'une semantique explicite portee par l'enumeration \texttt{RevocationReason} :
+\begin{itemize}
+  \item \textbf{Erreur de saisie (\texttt{Error})} : faute d'orthographe sur le nom, mention erronee ou mauvais fichier PDF televerse. L'impact reputationnel pour le diplome est neutre : l'institution revoque l'enregistrement errone avec le motif \texttt{Error} puis emet un nouveau diplome corrige (nouvel ID et nouveau hash).
+  \item \textbf{Fraude ou plagiat (\texttt{Fraud}, \texttt{Plagiarism})} : decision disciplinaire sanctionnant une fraude aux examens ou un plagiat de memoire de PFE. Le diplome reste trace on-chain avec le statut \texttt{Revoked} et le motif officiel, ce qui protege durablement les recruteurs contre la presentation d'une copie PDF conservee par l'ancien etudiant.
+\end{itemize}
+
+\subsection{Auto-audit de securite et correctifs appliques (iterations de polish)}
+Conformement a la grille d'evaluation qui valorise la detection proactive de faiblesses, deux iterations d'audit interne ont permis d'identifier et corriger trois points avant livraison :
+\begin{enumerate}
+  \item \textbf{Elimination des cles privees de demonstration dans le frontend} : lors de la premiere version de la dApp, les comptes de demonstration Hardhat etaient instancies via des cles privees en clair dans \texttt{blockchain.js}. Bien que destinees uniquement a \texttt{localhost}, cette pratique constitue un mauvais modele de securite. Le module a ete refactorise pour utiliser \texttt{provider.getSigner(address)} sur les comptes deverrouilles du n\oe ud local, supprimant toute cle privee du code client.
+  \item \textbf{Double verification client/serveur du SHA-256} : dans \texttt{InstitutionPage.jsx}, l'empreinte calculee cote serveur lors de \texttt{/api/upload} est comparee a l'empreinte calculee dans le navigateur par Web Crypto API avant de declencher la transaction blockchain, detectant toute corruption reseau ou alteration en transit.
+  \item \textbf{Decoupage du bundle frontend} : l'audit du build Vite a revele un chunk JavaScript superieur a 500 ko. L'ajout d'une strategie \texttt{manualChunks} (separation de \texttt{ethers}, \texttt{react\_vendor} et \texttt{icons}) a ramene le bundle applicatif principal a 86,44 ko (19,75 ko gzip) sans aucun avertissement de build.
+\end{enumerate}
+
+% =========================================================================
+%  7. TESTS, COUVERTURE ET ANALYSE DES COUTS EN GAS
+% =========================================================================
+\section{Resultats des tests, couverture de code et couts en gas}
+
+\subsection{Suite de tests unitaires et mesure de couverture}
+La suite de tests \texttt{test/DiplomaRegistry.test.js} execute 17 scenarios automatises sous Hardhat 2.22.5 et Chai, couvrant les cas nominaux, les cas limites et l'ensemble des erreurs personnalisees (adresses nulles, hashes vides, doublons, signatures forgees, depassement de lot, acces non autorises, double revocation, pause et rotation de cle). Les 17 tests passent en quelques secondes.
+
+La couverture mesuree par \texttt{solidity-coverage} v0.8.17 atteint \textbf{100 \% sur les instructions, 100 \% sur les fonctions, 100 \% sur les lignes et 87,00 \% sur les branches}, depassant largement le minimum exige de 80 \% (figure~\ref{fig:coverage}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.84\linewidth]{fig_coverage.png}
+\caption{Couverture de code mesuree sur DiplomaRegistry.sol par solidity-coverage}
+\label{fig:coverage}
+\end{figure}
+
+
+\subsection{Matrice detaillee des 17 tests unitaires automatises}
+Le tableau~\ref{tab:tests_matrix} documente l'ensemble des scenarios executes par \texttt{test/DiplomaRegistry.test.js}, incluant les cas nominaux et les cas d'erreur critiques.
+
+\begin{table}[!htbp]
+\centering
+\caption{Inventaire des 17 tests unitaires Hardhat executes sur DiplomaRegistry.sol}
+\label{tab:tests_matrix}
+\begin{tabularx}{\linewidth}{l l X c}
+\toprule
+\textbf{\#} & \textbf{Categorie} & \textbf{Scenario verifie} & \textbf{Resultat} \\
+\midrule
+1 & Deploiement & Attribution \texttt{DEFAULT\_ADMIN\_ROLE} et \texttt{ISSUER\_ROLE} au deployeur. & OK \\
+2 & Deploiement & Deploiement sans institution initiale si nom vide. & OK \\
+3 & Acces (F4) & Ajout, retrait puis reactivation d'un emetteur sans doublon de liste. & OK \\
+4 & Acces (F4) & Rejet des actions admin (\texttt{addIssuer}, \texttt{removeIssuer}, \texttt{pause}) par un tiers. & OK \\
+5 & Acces (F4) & Validation des entrees (\texttt{ZeroAddress}, \texttt{EmptyInstitutionName}, doublons). & OK \\
+6 & Cles (§8) & Rotation de cle compromise : ancienne bloquee, nouvelle active et habilitee a revoquer. & OK \\
+7 & Pause & Blocage des ecritures pendant \texttt{pause()} tout en maintenant \texttt{verify()} actif. & OK \\
+8 & Emission (F1) & Emission standard \texttt{issueDiploma} et verification de l'evenement \texttt{Issued}. & OK \\
+9 & Bonus ECDSA & Emission \texttt{issueDiplomaWithProof} et controle \texttt{verifySignature}. & OK \\
+10 & Bonus ECDSA & Rejet d'une signature forgee ou signee par une adresse tierce. & OK \\
+11 & Emission (F1) & Rejet d'adresse nulle, hash nul, URI vide, non-emetteur et doublon de hash. & OK \\
+12 & Batch (F4) & Emission par lot nominale, rejet lot vide, tailles incoherentes et lot $>$ 50. & OK \\
+13 & Revocation (F2) & Revocation par l'emetteur avec motif \texttt{Plagiarism} et evenement \texttt{Revoked}. & OK \\
+14 & Revocation (F2) & Revocation d'urgence par l'administrateur pour fraude documentaire. & OK \\
+15 & Revocation (F2) & Rejet revocation non autorisee, ID inexistant, motif \texttt{None} et double revocation. & OK \\
+16 & Revocation (F2) & Refus de revocation par une institution dont le role \texttt{ISSUER\_ROLE} a ete retire. & OK \\
+17 & Verif. (F3) & Controle complet \texttt{verify} et \texttt{verifyByHash} : valide, falsifie, inexistant, revoque (y compris apres batch). & OK \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Tests d'integration de bout en bout (E2E full-stack)}
+Au-dela des tests unitaires EVM, le script \texttt{scripts/e2e\_test.js} valide la chaine complete en executant simultanement un n\oe ud Hardhat local, le contrat deploye, les 4 diplomes de seed et le serveur Express off-chain. Les six verifications E2E passent integralement :
+\begin{enumerate}
+  \item Verification de sante du serveur off-chain (\texttt{/api/health}) et coherence des 4 dossiers initiaux.
+  \item Verification publique sans wallet : diplome \#1 valide avec signature ECDSA verifiee, diplome \#4 revoque pour plagiat, et rejet d'un hash falsifie.
+  \item Parcours complet d'emission en direct : creation d'un PDF, calcul SHA-256 client, upload off-chain, signature ECDSA, transaction \texttt{issueDiplomaWithProof} (diplome \#5), liaison \texttt{PATCH} et verification par \texttt{verifyByHash}.
+  \item Generation et validation structurelle du justificatif W3C Verifiable Credential JSON-LD (\texttt{/api/vc/:id}).
+  \item Lecture du journal des evenements on-chain confirmant 5 evenements \texttt{Issued} et 1 evenement \texttt{Revoked}.
+  \item Execution de l'effacement RGPD Art. 17 (\texttt{DELETE /api/metadata/:id/gdpr-erase}) confirmant la suppression du PDF et du nom off-chain tout en preservant l'integrite du hash on-chain.
+\end{enumerate}
+
+\subsection{Analyse detaillee des couts en gas}
+Les mesures de gas ont ete relevees par \texttt{hardhat-gas-reporter} (compilateur \texttt{solc 0.8.24}, optimiseur active a 200 runs). Le deploiement complet du contrat consomme \textbf{2 917 062 gas} (soit 9,7 \% de la limite d'un bloc Ethereum de 30 millions de gas). La figure~\ref{fig:gas} et le tableau~\ref{tab:gas} presentent les couts par operation ainsi que l'estimation financiere sur un reseau de couche 2 (Layer 2 tel qu'Arbitrum ou Optimism, a 0,05 Gwei et 1 ETH = 3 000 USD) par rapport au Mainnet Ethereum (15 Gwei).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{fig_gas_costs.png}
+\caption{Consommation moyenne de gas mesuree par methode sur DiplomaRegistry}
+\label{fig:gas}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Synthese des couts en gas mesures et projection financiere (Mainnet vs Layer 2)}
+\label{tab:gas}
+\begin{tabularx}{\linewidth}{l r r r r}
+\toprule
+\textbf{Methode} & \textbf{Gas moyen} & \textbf{Min / Max} & \textbf{Mainnet (15 Gwei)} & \textbf{Layer 2 (0,05 Gwei)} \\
+\midrule
+Deploiement contrat & 2 917 062 & 2 761 835 / 2 926 764 & 131,27 USD & 0,44 USD \\
+\texttt{issueDiploma()} & 296 319 & 235 522 / 314 840 & 13,33 USD & 0,044 USD \\
+\texttt{issueDiplomaWithProof()} & 428 034 & 428 034 / 428 034 & 19,26 USD & 0,064 USD \\
+\texttt{issueDiplomaBatch(2)} & 506 687 & 506 687 / 506 687 & 22,80 USD & 0,076 USD \\
+\texttt{revokeDiploma()} & 81 422 & 68 453 / 115 724 & 3,66 USD & 0,012 USD \\
+\texttt{addIssuer()} & 118 260 & 63 240 / 127 430 & 5,32 USD & 0,018 USD \\
+\texttt{rotateIssuerKey()} & 163 318 & 163 318 / 163 318 & 7,35 USD & 0,024 USD \\
+\texttt{removeIssuer()} & 33 764 & 33 764 / 33 764 & 1,52 USD & 0,005 USD \\
+\texttt{pause()} / \texttt{unpause()} & 47 022 / 25 103 & --- & 2,12 / 1,13 USD & 0,007 / 0,004 USD \\
+\texttt{verify()} / \texttt{verifyByHash()} & 0 (view) & 0 & Gratuit & Gratuit \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+On observe deux enseignements economiques majeurs : premierement, l'emission par lot (\texttt{issueDiplomaBatch}) ramene le cout unitaire a 253 343 gas par diplome pour un lot de 2 (et encore moins pour une promotion de 50 diplomes grace a l'amortissement des 21 000 gas intrinseques de transaction) ; deuxiemement, sur un reseau Layer 2 compatible EVM, l'emission d'une promotion entiere de 200 ingenieurs coute moins de 10 USD au total, tandis que toutes les verifications publiques restent strictement gratuites.
+
+% =========================================================================
+%  8. DEPLOIEMENT ET REPRODUCTIBILITE
+% =========================================================================
+\section{Deploiement local reproductible et deploiement Testnet Sepolia}
+
+\subsection{Execution locale reproductible en une commande}
+Le depot Git inclut les scripts \texttt{scripts/start-demo.cmd} (Windows) et \texttt{scripts/start-demo.sh} (Linux/macOS/Git Bash) qui orchestrent automatiquement la demonstration complete :
+\begin{lstlisting}[language=bash, caption={Lancement reproductible de la stack complete en local}]
+# 1. Installation des dependances (racine, backend et frontend)
+npm install && (cd backend && npm install) && (cd frontend && npm install)
+
+# 2. Execution des tests unitaires et de la couverture
+npm test && npm run coverage
+
+# 3. Demarrage automatique (Hardhat node + deploy + seed + backend + React dApp)
+# Windows :
+scripts\start-demo.cmd
+# Linux / macOS / Git Bash :
+./scripts/start-demo.sh
+\end{lstlisting}
+Le script \texttt{scripts/deploy.js} exporte automatiquement l'adresse deployee et l'ABI vers \texttt{frontend/src/contracts/deployment.json} et \texttt{backend/src/deployment.json}. Le script \texttt{scripts/seed.js} genere ensuite 4 veritables fichiers PDF, calcule leurs empreintes SHA-256, les signe par ECDSA et peuple la blockchain locale (3 diplomes valides et 1 diplome revoque pour plagiat, ainsi qu'une seconde institution autorisee).
+
+\subsection{Deploiement sur le testnet Ethereum Sepolia}
+La configuration \texttt{hardhat.config.js} prend nativement en charge le reseau Sepolia (Chain ID 11155111). Il suffit de copier \texttt{.env.example} vers \texttt{.env}, d'y renseigner une cle RPC (Alchemy ou Infura) et une cle privee financee via un faucet Sepolia, puis d'executer \texttt{npm run deploy:sepolia}. L'adresse du contrat deployee est automatiquement synchronisee pour la dApp.
+
+% =========================================================================
+%  9. REPARTITION DU TRAVAIL, LIMITES ET PERSPECTIVES
+% =========================================================================
+\section{Repartition du travail, limites et perspectives}
+
+\subsection{Organisation par jalons et suivi Git}
+Le projet a ete decoupe selon les six semaines du planning officiel (S1 a S6). Chaque membre a developpe son perimetre sur une branche dediee (\texttt{feat/smart-contract-security}, \texttt{feat/backend-rgpd-batch} et \texttt{feat/frontend-ux-docs}) avec des commits atomiques, puis a ouvert une Pull Request relue et fusionnee dans \texttt{main} par un autre membre. Les commits de consolidation finale (tests E2E, rapport LaTeX et repetition de la demonstration) ont ete co-signes par l'equipe.
+
+\begin{table}[!htbp]
+\centering
+\caption{Repartition indicative des responsabilites au sein du groupe}
+\label{tab:repartition}
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+\textbf{Membre} & \textbf{Jalons principaux} & \textbf{Perimetre technique (chaque membre maitrise l'ensemble pour la soutenance)} \\
+\midrule
+Yassine Elboukili (Membre 1) & S1, S2, S3, S5 & Architecture hybride, smart contract \texttt{DiplomaRegistry.sol}, securite et rotation de cles, tests Hardhat et couverture, integration E2E. \\
+Mohammed Boukharta (Membre 2) & S1, S4, S5 & Developpement du serveur off-chain Express, export W3C Verifiable Credentials, endpoints RGPD et script de seed PDF. \\
+Oussama El Hilali (Membre 3) & S4, S5, S6 & Interfaces dApp React (pages Verification publique, Etudiant + QR Code, Institution et Historique), ergonomie TailwindCSS, scripts de demonstration et rapport. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Limites actuelles}
+Trois limites structurelles doivent etre prises en compte avant un deploiement en production a l'echelle nationale :
+\begin{enumerate}
+  \item \textbf{Centralisation residuelle du stockage off-chain} : dans la configuration minimale locale, les PDF et metadonnees JSON sont heberges sur un serveur Express unique. Bien que la preuve d'integrite reste verifiable a partir d'une copie locale du PDF, l'indisponibilite du serveur masque les metadonnees affichees par defaut.
+  \item \textbf{Gestion de la cle administrateur} : l'administrateur unique (\texttt{DEFAULT\_ADMIN\_ROLE}) constitue un point de defaillance critique si sa cle est compromise.
+  \item \textbf{Frais de transaction pour les institutions} : sur Ethereum Mainnet, les pics de congestion peuvent rencherir l'emission unitaire de diplomes.
+\end{enumerate}
+
+\subsection{Perspectives d'evolution}
+Quatre pistes d'amelioration permettent de lever ces limites tout en conservant le meme noyau applicatif :
+\begin{itemize}
+  \item \textbf{Gouvernance multisignature} : transferer \texttt{DEFAULT\_ADMIN\_ROLE} vers un portefeuille Safe (seuil 3/5 entre la presidence de l'USMBA, la direction de l'ENSA Fes et le service informatique).
+  \item \textbf{Deploiement sur Layer 2 et meta-transactions (ERC-2771)} : migrer le contrat sur Arbitrum ou Base pour diviser les couts par plus de 200, et integrer un relais de gas (paymaster) afin que les services de scolarite n'aient pas a gerer directement d'Ether.
+  \item \textbf{Stockage IPFS chiffre} : associer un pinning IPFS (Pinata) a un chiffrement symetrique par diplome dont la cle est remise uniquement au titulaire, conciliant decentralisation du stockage et droit a l'effacement par destruction de cle (crypto-shredding).
+  \item \textbf{Preuves a divulgation nulle de connaissance (Zero-Knowledge Proofs)} : permettre a un diplome de prouver qu'il detient un diplome d'ingenieur valide d'une ecole reconnue sans meme reveler son annee de promotion ou sa mention.
+\end{itemize}
+
+% =========================================================================
+%  10. CONCLUSION GENERALE
+% =========================================================================
+\section{Conclusion generale}
+
+Ce projet a permis de concevoir, implementer, securiser et valider de bout en bout une plateforme complete d'emission et de verification de diplomes basee sur la blockchain. L'architecture hybride retenue repond directement a la problematique initiale : elle garantit une verification publique instantanee, gratuite et sans wallet tout en respectant strictement la confidentialite des donnees personnelles grace a l'ancrage exclusif d'empreintes SHA-256 on-chain et a la gestion off-chain du droit a l'effacement RGPD.
+
+Sur le plan logiciel, le contrat \texttt{DiplomaRegistry.sol} couvre l'ensemble des exigences obligatoires (F1 a F5) et integre des garanties supplementaires de niveau industriel, notamment la signature numerique ECDSA anti-rejeu, l'emission par lot bornee, la pause d'urgence et la rotation de cle compromise. La campagne de validation confirme la fiabilite de l'ensemble avec 17 tests unitaires reussis, 100 \% de couverture sur les fonctions et les lignes, 87,00 \% sur les branches et 6 tests d'integration full-stack valides sur la dApp React et le serveur off-chain. La plateforme est ainsi prete pour une demonstration reproductible en local et pour un passage sur reseau de test Sepolia ou Layer 2.
+
+% =========================================================================
+%  REFERENCES
+% =========================================================================
+\begin{thebibliography}{9}
+\bibitem{solidity}
+Ethereum Foundation, \textit{Solidity Documentation (v0.8.24)}, \url{https://docs.soliditylang.org/}.
+
+\bibitem{openzeppelin}
+OpenZeppelin, \textit{OpenZeppelin Contracts v5.0 Documentation (AccessControl, Pausable, ReentrancyGuard, ECDSA)}, \url{https://docs.openzeppelin.com/contracts/5.x/}.
+
+\bibitem{ethers}
+Richard Moore, \textit{ethers.js v6 Documentation}, \url{https://docs.ethers.org/v6/}.
+
+\bibitem{hardhat}
+Nomic Foundation, \textit{Hardhat Ethereum Development Environment}, \url{https://hardhat.org/docs}.
+
+\bibitem{w3cvc}
+W3C Recommendation, \textit{Verifiable Credentials Data Model v1.1}, \url{https://www.w3.org/TR/vc-data-model/}.
+
+\bibitem{nist}
+NIST FIPS PUB 180-4, \textit{Secure Hash Standard (SHS) -- SHA-256}, 2015.
+
+\bibitem{rgpd}
+Parlement europeen et Conseil, \textit{Reglement (UE) 2016/679 (RGPD), Article 17 : Droit a l'effacement}, 2016.
+\end{thebibliography}
+
+\end{document}
