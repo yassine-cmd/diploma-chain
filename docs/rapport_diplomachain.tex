@@ -211,7 +211,7 @@ L'architecture retenue suit strictement le modele hybride recommande dans le cah
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.96\linewidth]{fig_architecture.png}
+\includegraphics[width=0.96\linewidth]{figures/fig_architecture.png}
 \caption{Architecture hybride on-chain / off-chain de la plateforme DiplomaChain}
 \label{fig:architecture}
 \end{figure}
@@ -328,7 +328,7 @@ La figure~\ref{fig:sequence} detaille l'enchainement chronologique des interacti
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.96\linewidth]{fig_sequence.png}
+\includegraphics[width=0.96\linewidth]{figures/fig_sequence.png}
 \caption{Diagramme de sequence complet du cycle de vie d'un diplome dans DiplomaChain}
 \label{fig:sequence}
 \end{figure}
@@ -366,11 +366,11 @@ Une empreinte cryptographique SHA-256 calculee sur un document PDF complet (qui 
 
 \subsection{Integrite cryptographique : proprietes de SHA-256}
 L'infalsifiabilite d'un diplome PDF repose sur les trois proprietes de securite de la fonction de hachage SHA-256 (standard NIST FIPS 180-4, sortie de 256 bits) :
-\begin{align}
-  \text{Resistance a la preimage :} &\quad \text{Etant donne } h, \text{ trouver } m \text{ tel que } \operatorname{SHA256}(m) = h \text{ requiert } \mathcal{O}(2^{256}) \text{ operations.} \\
-  \text{Seconde preimage :} &\quad \text{Etant donne } m_1, \text{ trouver } m_2 \neq m_1 \text{ tel que } \operatorname{SHA256}(m_2) = \operatorname{SHA256}(m_1) \text{ requiert } \mathcal{O}(2^{256}). \\
-  \text{Resistance aux collisions :} &\quad \text{Trouver } m_1 \neq m_2 \text{ tels que } \operatorname{SHA256}(m_1) = \operatorname{SHA256}(m_2) \text{ requiert } \mathcal{O}(2^{128}).
-\end{align}
+\begin{itemize}
+  \item \textbf{Resistance a la preimage} : etant donne $h$, trouver $m$ tel que $\operatorname{SHA256}(m) = h$ requiert $\mathcal{O}(2^{256})$ operations.
+  \item \textbf{Seconde preimage} : etant donne $m_1$, trouver $m_2 \neq m_1$ tel que $\operatorname{SHA256}(m_2) = \operatorname{SHA256}(m_1)$ requiert $\mathcal{O}(2^{256})$ operations.
+  \item \textbf{Resistance aux collisions} : trouver $m_1 \neq m_2$ tels que $\operatorname{SHA256}(m_1) = \operatorname{SHA256}(m_2)$ requiert $\mathcal{O}(2^{128})$ operations.
+\end{itemize}
 En pratique, modifier un seul caractere dans le PDF (par exemple changer la mention ``Bien '' en ``Tres Bien '', ou alterer le nom du titulaire) provoque un \textit{effet avalanche} modifiant environ 50 \% des 256 bits de l'empreinte. Lors de l'appel a \texttt{verify(id, hash)}, la comparaison \texttt{d.diplomaHash == diplomaHash} echoue immediatement et la dApp retourne le verdict \textbf{INVALIDE}. Par ailleurs, le mapping \texttt{hashToDiplomaId} empeche un emetteur d'enregistrer deux fois le meme PDF (\texttt{DiplomaAlreadyExists}).
 
 \subsection{Controle d'acces et risque d'un emetteur compromis}
@@ -385,7 +385,9 @@ Le tableau~\ref{tab:patterns} synthetise les vulnerabilites classiques des smart
 \centering
 \caption{Patterns de securite implementes dans DiplomaRegistry.sol}
 \label{tab:patterns}
-\begin{tabularx}{\linewidth}{l l X}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth} >{\raggedright\arraybackslash}p{0.24\linewidth} >{\raggedright\arraybackslash}X@{}}
 \toprule
 \textbf{Menace / Risque} & \textbf{Pattern applique} & \textbf{Mise en oeuvre concrete} \\
 \midrule
@@ -436,7 +438,7 @@ La couverture mesuree par \texttt{solidity-coverage} v0.8.17 atteint \textbf{100
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.84\linewidth]{fig_coverage.png}
+\includegraphics[width=0.84\linewidth]{figures/fig_coverage.png}
 \caption{Couverture de code mesuree sur DiplomaRegistry.sol par solidity-coverage}
 \label{fig:coverage}
 \end{figure}
@@ -490,7 +492,7 @@ Les mesures de gas ont ete relevees par \texttt{hardhat-gas-reporter} (compilate
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.92\linewidth]{fig_gas_costs.png}
+\includegraphics[width=0.92\linewidth]{figures/fig_gas_costs.png}
 \caption{Consommation moyenne de gas mesuree par methode sur DiplomaRegistry}
 \label{fig:gas}
 \end{figure}
@@ -499,7 +501,9 @@ Les mesures de gas ont ete relevees par \texttt{hardhat-gas-reporter} (compilate
 \centering
 \caption{Synthese des couts en gas mesures et projection financiere (Mainnet vs Layer 2)}
 \label{tab:gas}
-\begin{tabularx}{\linewidth}{l r r r r}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X *{4}{>{\raggedleft\arraybackslash}X}@{}}
 \toprule
 \textbf{Methode} & \textbf{Gas moyen} & \textbf{Min / Max} & \textbf{Mainnet (15 Gwei)} & \textbf{Layer 2 (0,05 Gwei)} \\
 \midrule
@@ -539,7 +543,7 @@ scripts\start-demo.cmd
 # Linux / macOS / Git Bash :
 ./scripts/start-demo.sh
 \end{lstlisting}
-Le script \texttt{scripts/deploy.js} exporte automatiquement l'adresse deployee et l'ABI vers \texttt{frontend/src/contracts/deployment.json} et \texttt{backend/src/deployment.json}. Le script \texttt{scripts/seed.js} genere ensuite 4 veritables fichiers PDF, calcule leurs empreintes SHA-256, les signe par ECDSA et peuple la blockchain locale (3 diplomes valides et 1 diplome revoque pour plagiat, ainsi qu'une seconde institution autorisee).
+Le script \texttt{scripts/deploy.js} exporte automatiquement l'adresse deployee et l'ABI vers \path{frontend/src/contracts/deployment.json} et \path{backend/src/deployment.json}. Le script \texttt{scripts/seed.js} genere ensuite 4 veritables fichiers PDF, calcule leurs empreintes SHA-256, les signe par ECDSA et peuple la blockchain locale (3 diplomes valides et 1 diplome revoque pour plagiat, ainsi qu'une seconde institution autorisee).
 
 \subsection{Deploiement sur le testnet Ethereum Sepolia}
 La configuration \texttt{hardhat.config.js} prend nativement en charge le reseau Sepolia (Chain ID 11155111). Il suffit de copier \texttt{.env.example} vers \texttt{.env}, d'y renseigner une cle RPC (Alchemy ou Infura) et une cle privee financee via un faucet Sepolia, puis d'executer \texttt{npm run deploy:sepolia}. L'adresse du contrat deployee est automatiquement synchronisee pour la dApp.
@@ -550,7 +554,7 @@ La configuration \texttt{hardhat.config.js} prend nativement en charge le reseau
 \section{Repartition du travail, limites et perspectives}
 
 \subsection{Organisation par jalons et suivi Git}
-Le projet a ete decoupe selon les six semaines du planning officiel (S1 a S6). Chaque membre a developpe son perimetre sur une branche dediee (\texttt{feat/smart-contract-security}, \texttt{feat/backend-rgpd-batch} et \texttt{feat/frontend-ux-docs}) avec des commits atomiques, puis a ouvert une Pull Request relue et fusionnee dans \texttt{main} par un autre membre. Les commits de consolidation finale (tests E2E, rapport LaTeX et repetition de la demonstration) ont ete co-signes par l'equipe.
+Le projet a ete decoupe selon les six semaines du planning officiel (S1 a S6). Chaque membre a developpe son perimetre sur une branche dediee (\path{feat/smart-contract-security}, \path{feat/backend-rgpd-batch} et \path{feat/frontend-ux-docs}) avec des commits atomiques, puis a ouvert une Pull Request relue et fusionnee dans \texttt{main} par un autre membre. Les commits de consolidation finale (tests E2E, rapport LaTeX et repetition de la demonstration) ont ete co-signes par l'equipe.
 
 \begin{table}[!htbp]
 \centering

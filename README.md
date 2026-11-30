@@ -23,7 +23,8 @@ diploma-chain/
 ├── frontend/
 │   └── src/                      # dApp React 18 + Vite + TailwindCSS + ethers.js v6 (F6, F7, F8, F9)
 ├── docs/
-│   └── rapport_diplomachain.tex  # Source LaTeX du rapport technique
+│   ├── rapport_diplomachain.tex  # Source LaTeX du rapport technique
+│   └── rapport_diplomachain.pdf  # Rapport compile (20 pages)
 ├── hardhat.config.js             # Configuration Solidity 0.8.24, localhost et Sepolia
 └── .env.example                  # Variables d'environnement Sepolia / Backend / IPFS
 ```
