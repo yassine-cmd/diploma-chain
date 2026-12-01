@@ -1,0 +1,3 @@
+# Keep the cross-platform demo launchers usable after checkout.
+*.sh text eol=lf
+*.cmd text eol=crlf
